@@ -1,0 +1,11 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Local scratch (never commit workspace artifacts)
+/osc-workspace/
+*.log
+/__pycache__/
+*.pyc
