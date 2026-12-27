@@ -7,5 +7,5 @@ Thumbs.db
 # Local scratch (never commit workspace artifacts)
 /osc-workspace/
 *.log
-/__pycache__/
+__pycache__/
 *.pyc
