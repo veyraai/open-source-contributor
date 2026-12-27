@@ -191,9 +191,8 @@ Phase 7 uses the official [**cloudflare/security-audit-skill**](https://github.c
 
 ```bash
 git clone https://github.com/cloudflare/security-audit-skill.git ~/src/security-audit-skill
-mkdir -p ~/.claude/skills
-rm -rf ~/.claude/skills/security-audit
-cp -rL ~/src/security-audit-skill/skills/security-audit ~/.claude/skills/security-audit
+mkdir -p ~/.claude/skills/security-audit
+cp -a ~/src/security-audit-skill/skills/security-audit/. ~/.claude/skills/security-audit/
 ls ~/.claude/skills/security-audit/SKILL.md   # verify
 ```
 
@@ -272,7 +271,7 @@ The suite validates structure, SKILL.md/agent frontmatter against current Claude
 
 ## Safety model
 
-- **Untrusted code is sandboxed.** Repository build/test execution should run in a disposable container/VM; never with your home directory mounted, SSH keys, or tokens in the environment.
+- **Sandboxing is user-enforced, not guaranteed by this skill.** Run untrusted repository build/test commands in a disposable container or VM. Do not expose your home directory, SSH keys, or tokens to that environment.
 - **Read-only investigators.** Discovery agents cannot modify files.
 - **Write isolation.** Implementation happens in a dedicated worktree + branch; pushes only to your fork, only after gates.
 - **No secret leakage.** `gh` manages credentials outside the repo environment; diffs are checked for secrets before any push.
