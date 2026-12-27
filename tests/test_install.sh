@@ -88,4 +88,59 @@ else
 fi
 [ ! -e "$CLAUDE/skills" ] && t_pass "dry run writes nothing" || t_fail "dry run writes nothing" "skills dir created"
 
+# 8. Destination safety: foreign directories are never deleted or overwritten.
+TMP2="$(mktemp -d /tmp/osc-test-guard.XXXXXX)"
+cleanup2() { rm -rf "$TMP2"; }
+mkdir -p "$TMP2/victim-skill"
+echo "IMPORTANT USER DATA" > "$TMP2/victim-skill/data.txt"
+if bash "$INSTALL" --claude-dir "$TMP2/.claude" --skills-dir "$TMP2/victim-skill" >"$TMP2/out.txt" 2>&1; then
+  t_fail "installer refuses foreign skills dir without --force" "it overwrote foreign content"
+else
+  t_pass "installer refuses foreign skills dir without --force"
+fi
+assert_contains "$(cat "$TMP2/victim-skill/data.txt")" "IMPORTANT USER DATA" "foreign skills dir content untouched"
+
+# --force merges into a foreign directory without deleting anything.
+if bash "$INSTALL" --claude-dir "$TMP2/.claude" --skills-dir "$TMP2/victim-skill" --force >"$TMP2/out2.txt" 2>&1; then
+  t_pass "installer --force merges into foreign skills dir"
+else
+  t_fail "installer --force merges into foreign skills dir" "$(tail -n 5 "$TMP2/out2.txt")"
+fi
+assert_file "$TMP2/victim-skill/SKILL.md" "--force installs skill into foreign dir"
+assert_contains "$(cat "$TMP2/victim-skill/data.txt")" "IMPORTANT USER DATA" "--force does not delete foreign content"
+
+# Root destination is refused (safe probe: dry run, guard fires before any copy).
+if bash "$INSTALL" --dry-run --skills-dir / >"$TMP2/out3.txt" 2>&1; then
+  t_fail "installer refuses '/' as skills dir" "dry run with '/' exited 0"
+else
+  t_pass "installer refuses '/' as skills dir"
+fi
+assert_contains "$(cat "$TMP2/out3.txt")" "refusing" "refusal message explains the guard"
+
+# 9. Stale agent files are synced away on update (upgrade path).
+mkdir -p "$TMP2/.claude2"
+bash "$INSTALL" --claude-dir "$TMP2/.claude2" >"$TMP2/out4a.txt" 2>&1 || t_fail "baseline install for stale-file test" "$(tail -n 3 "$TMP2/out4a.txt")"
+touch "$TMP2/.claude2/agents/open-source-contributor/obsolete-old-agent.md"
+if bash "$INSTALL" --claude-dir "$TMP2/.claude2" >"$TMP2/out4.txt" 2>&1; then
+  t_pass "reinstall succeeds with a stale agent file present"
+else
+  t_fail "reinstall succeeds with a stale agent file present" "$(tail -n 5 "$TMP2/out4.txt")"
+fi
+[ ! -f "$TMP2/.claude2/agents/open-source-contributor/obsolete-old-agent.md" ] \
+  && t_pass "stale agent file removed on update" \
+  || t_fail "stale agent file removed on update" "obsolete-old-agent.md still present"
+n_dst3="$(find "$TMP2/.claude2/agents/open-source-contributor" -name '*.md' -type f | wc -l | tr -d ' ')"
+assert_eq "$n_src" "$n_dst3" "agent count correct after stale sync"
+
+# Foreign agents directory is never stale-synced or overwritten.
+mkdir -p "$TMP2/foreign-agents"
+echo "their agent" > "$TMP2/foreign-agents/theirs.md"
+if bash "$INSTALL" --claude-dir "$TMP2/.claude2" --agents-dir "$TMP2/foreign-agents" >"$TMP2/out5.txt" 2>&1; then
+  t_fail "installer refuses foreign agents dir without --force" "it merged into a foreign agents dir"
+else
+  t_pass "installer refuses foreign agents dir without --force"
+fi
+assert_file "$TMP2/foreign-agents/theirs.md" "foreign agents dir content untouched"
+
+cleanup2
 summary_and_exit "install"

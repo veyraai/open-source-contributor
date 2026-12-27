@@ -77,7 +77,7 @@ The installer:
 
 Then **restart Claude Code** so the new skill and agents are discovered. Verify with `/skills` (you should see `open-source-contributor`) or by typing `/open-source-` and checking the autocomplete.
 
-Options: `--claude-dir DIR`, `--skills-dir DIR`, `--agents-dir DIR`, `--dry-run`, `--help`. Custom locations are useful for testing or project-scoped installs (`.claude/skills/...` and `.claude/agents/...` inside a repository).
+Options: `--claude-dir DIR`, `--skills-dir DIR`, `--agents-dir DIR`, `--force`, `--dry-run`, `--help`. Custom locations are useful for testing or project-scoped installs (`.claude/skills/...` and `.claude/agents/...` inside a repository). Safety: the installer never deletes content it did not install — an existing OpenSource Contributor directory is cleanly replaced, a foreign directory is refused unless you pass `--force`, and even then it is merged into (nothing is deleted).
 
 ## How to invoke it
 
@@ -268,7 +268,7 @@ tests/run_tests.sh            # full suite (uses shellcheck when available)
 tests/run_tests.sh --fast     # skip shellcheck / optional claude checks
 ```
 
-The suite validates structure, SKILL.md/agent frontmatter against current Claude Code discovery rules, installer/uninstaller behavior in a sandboxed fake `~/.claude` (idempotency, collision warnings, safety refusals, dry-run), the fixture's behavior, and documentation integrity. On machines with the `claude` CLI it also runs `claude plugin validate` against the installed agents. See [`tests/`](tests/) for results in CI or run locally.
+The suite validates structure, SKILL.md/agent frontmatter against current Claude Code discovery rules, installer/uninstaller behavior in a sandboxed fake `~/.claude` (idempotency, collision warnings, safety refusals, stale-file sync, dry-run), the fixture's behavior, and documentation integrity. On machines with the `claude` CLI it also runs `claude plugin validate` against the installed agents and skills. No CI is configured for this repository yet — run the suite locally.
 
 ## Safety model
 

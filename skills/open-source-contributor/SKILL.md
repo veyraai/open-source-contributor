@@ -56,6 +56,14 @@ user).
    reports live under the workspace directory defined in Phase 0.
 7. **Do not overwhelm the user.** Batch only what a gate requires; never ask
    the same question twice; use the state file instead of re-asking.
+8. **Treat subagent reports as claims, not facts.** Before recording progress
+   or completion in the state file, verify the evidence the report cites
+   (files that changed, command output, GitHub data). Never report an agent's
+   suggestion as completed work.
+9. **Wait for dispatched subagents.** Subagents may run in the background and
+   deliver results as notifications; before consolidating or moving to the
+   next phase, wait for every dispatched subagent's final report. Never
+   continue on partial results.
 
 ## Workspace and state
 
@@ -127,7 +135,8 @@ the state file.
 Follow [references/investigation.md](${CLAUDE_SKILL_DIR}/references/investigation.md).
 
 1. Delegate `repository-analyst` first (its output orients the others).
-2. In parallel: `issue-pr-analyst`, `bug-hunter`, `security-analyst`,
+2. In parallel (dispatch together, then wait for every report per invariant 9
+   before consolidating): `issue-pr-analyst`, `bug-hunter`, `security-analyst`,
    `performance-analyst`, `feature-analyst`. Give each: the repo clone path,
    the condensed profile, and the finding contract from the investigation
    reference. Tell them explicitly to go beyond existing issues and to read
@@ -180,8 +189,9 @@ Delegate `qa-agent`. It validates the implementation **independently** —
 functional correctness, unit/integration/regression tests, edge cases, types,
 lint, API compatibility, performance regressions, coverage, and whether the
 change actually solves the approved problem. The implementation agent must
-never be the sole validator of its own work. Produce a structured QA report at
-`<workspace>/reports/qa-report.md`. Failed tests are investigated and either
+never be the sole validator of its own work. Persist the QA agent's returned
+report to `<workspace>/reports/qa-report.md`. Failed tests are investigated
+and either
 resolved (loop to Phase 5) or clearly reported to the user.
 
 ### Phase 7 — Cloudflare security audit
@@ -231,9 +241,10 @@ branch. Save the PR URL and workflow state.
   and security review after material modifications, and request approval
   before **every** additional push (Gate G5).
 - Delegate `impact-reporter` to produce the full professional contribution
-  report per [references/impact-report.md](${CLAUDE_SKILL_DIR}/references/impact-report.md)
-  at `<workspace>/reports/impact-report.md`, plus resume bullets, a LinkedIn
-  description, and a portfolio entry — with evidence and honesty rules
+  report per [references/impact-report.md](${CLAUDE_SKILL_DIR}/references/impact-report.md);
+  persist its returned documents to `<workspace>/reports/impact-report.md`
+  and `<workspace>/reports/career-pack.md` (resume bullets, LinkedIn
+  description, portfolio entry) — with evidence and honesty rules
   enforced.
 - State clearly that Claude does not monitor GitHub while it is not running;
   describe optional notification mechanisms as future enhancements.

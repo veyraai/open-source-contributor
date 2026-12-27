@@ -47,7 +47,8 @@ implementation agent's reasoning, and validates:
 7. Test coverage delta for the changed code.
 8. The core question: **does the change actually solve the original problem?**
 
-QA report (`<workspace>/reports/qa-report.md`) template:
+QA report (returned in full by the `qa-agent` and persisted by the
+orchestrator to `<workspace>/reports/qa-report.md`) template:
 
 ```markdown
 # QA Report — <opportunity id>
