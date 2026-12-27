@@ -64,7 +64,7 @@ A mandatory **Learning Mentor** accompanies the whole workflow: architecture exp
 User-level install (available in all your projects):
 
 ```bash
-git clone https://github.com/open-source-contributor/open-source-contributor.git
+git clone https://github.com/veyraai/open-source-contributor.git
 cd open-source-contributor
 scripts/install.sh
 ```

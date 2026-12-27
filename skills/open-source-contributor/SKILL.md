@@ -21,7 +21,7 @@ compatibility: >-
   bundled tooling.
 metadata:
   version: "1.0.0"
-  repository: "https://github.com/open-source-contributor/open-source-contributor"
+  repository: "https://github.com/veyraai/open-source-contributor"
 ---
 
 # OpenSource Contributor — Main Orchestrator

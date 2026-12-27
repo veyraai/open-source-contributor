@@ -6,7 +6,7 @@ teaches: evidence, focused changes, and tests.
 ## Development setup
 
 ```bash
-git clone https://github.com/open-source-contributor/open-source-contributor.git
+git clone https://github.com/veyraai/open-source-contributor.git
 cd open-source-contributor
 tests/run_tests.sh          # must pass before any PR
 ```
